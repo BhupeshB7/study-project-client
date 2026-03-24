@@ -46,9 +46,12 @@ const LoginPage = () => {
       setUser(profileResponse.data);
 
       toast.success("Login successful!");
-      navigate("/profile");
+      navigate("/admin/services");
     } catch (error) {
-      const errorMessage = error?.message || error?.response?.data?.message || "Login failed. Please try again.";
+      const errorMessage =
+        error?.message ||
+        error?.response?.data?.message ||
+        "Login failed. Please try again.";
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -66,7 +69,10 @@ const LoginPage = () => {
       setShowForgotPassword(false);
       forgotPasswordForm.resetFields();
     } catch (error) {
-      const errorMessage = error?.message || error?.response?.data?.message || "Failed to send reset link";
+      const errorMessage =
+        error?.message ||
+        error?.response?.data?.message ||
+        "Failed to send reset link";
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);

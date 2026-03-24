@@ -6,6 +6,8 @@ import {
   Users,
   Settings,
   User,
+  Wrench,
+  LayoutGrid,
 } from "lucide-react";
 
 export const SidebarMenus = {
@@ -58,6 +60,11 @@ export const SidebarMenus = {
   ],
 
   ADMIN: [
+    {
+      label: "Service",
+      href: "/admin/services",
+      icon: LayoutGrid,
+    },
     {
       label: "Users",
       href: "/admin/users",

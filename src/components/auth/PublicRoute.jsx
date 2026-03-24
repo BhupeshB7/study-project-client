@@ -9,11 +9,11 @@ const PublicRoute = ({ children }) => {
   // If user is authenticated, redirect to profile or dashboard
   if (isAuthenticated && user) {
     // If coming from login/register page, redirect to profile
-    if (location.pathname === '/login' || location.pathname === '/register') {
-      return <Navigate to="/profile" replace />;
+    if (location.pathname === "/login" || location.pathname === "/register") {
+      return <Navigate to="/admin/services" replace />;
     }
     // Otherwise, redirect to dashboard
-    return <Navigate to="/" replace />;
+    return <Navigate to="/admin/services" replace />;
   }
 
   // If not authenticated and not loading, render the public route

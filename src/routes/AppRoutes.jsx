@@ -8,6 +8,10 @@ import ProtectedRoute from "../components/auth/ProtectedRoute";
 import PublicRoute from "../components/auth/PublicRoute";
 import ProfilePage from "../pages/profile/ProfilePage";
 import RoutesLoader from "../common/RoutesLoader";
+import ServiceListPage from "../pages/admin/services/ServiceListPage";
+import CreateServicePage from "../pages/admin/services/CreateServicePage";
+import EditServicePage from "../pages/admin/services/EditServicePage";
+import ServiceDetailsPage from "../pages/admin/services/ServiceDetailsPage";
 
 const Dashboard = lazy(() => import("../pages/Dashboard"));
 const NewAdmission = lazy(() => import("../pages/admissions/NewAdmission"));
@@ -23,8 +27,13 @@ const Unauthorized = lazy(() =>
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-white">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-emerald-800 mb-4">403</h1>
-          <p className="text-emerald-600">You are not authorized to access this page</p>
-          <a href="/" className="mt-4 inline-block text-emerald-700 hover:underline">
+          <p className="text-emerald-600">
+            You are not authorized to access this page
+          </p>
+          <a
+            href="/"
+            className="mt-4 inline-block text-emerald-700 hover:underline"
+          >
             Go back home
           </a>
         </div>
@@ -42,14 +51,24 @@ const AppRoutes = () => {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
-        
+
         <Route path="/unauthorized" element={<Unauthorized />} />
-        
+
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
-          
+
           <Route element={<MainLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="/admin/services" element={<ServiceListPage />} />
+            <Route path="/admin/services/new" element={<CreateServicePage />} />
+            <Route
+              path="/admin/services/:id"
+              element={<ServiceDetailsPage />}
+            />
+            <Route
+              path="/admin/services/:id/edit"
+              element={<EditServicePage />}
+            />
             <Route path="/admissions/new" element={<NewAdmission />} />
             <Route path="/admissions/list" element={<AdmissionList />} />
             <Route path="/exams/form" element={<ExamForm />} />
@@ -58,7 +77,7 @@ const AppRoutes = () => {
             <Route path="/admin/settings" element={<AdminSettings />} />
           </Route>
         </Route>
-        
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

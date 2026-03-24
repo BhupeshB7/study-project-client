@@ -11,7 +11,7 @@ const useAuthRedirect = () => {
       // If user is already authenticated and on login/register page, redirect to profile
       const currentPath = window.location.pathname;
       if (currentPath === '/login' || currentPath === '/register') {
-        navigate('/profile', { replace: true });
+        navigate('/admin/services', { replace: true });
       }
     }
   }, [isAuthenticated, user, isLoading, navigate]);
