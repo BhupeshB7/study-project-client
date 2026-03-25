@@ -8,27 +8,27 @@ This folder contains preview images of the application's features, categorized i
 
 - **Create Service**
   
-  ![Create Service](preview/create-service.png)
+  ![Create Service](create-service.png)
 
 - **Edit Service**
   
-  ![Edit Service](preview/edit-service.png)
+  ![Edit Service](edit-service.png)
 
 - **Service Pagination**
   
-  ![Service Pagination](preview/service-pagination.png)
+  ![Service Pagination](service-pagination.png)
 
 - **View Detail Service**
   
-  ![View Detail Service](preview/view-detail-service.png)
+  ![View Detail Service](view-detail-service.png)
 
 - **View Service (Dark Mode)**
   
-  ![View Service Dark](preview/view-service-dark.png)
+  ![View Service Dark](view-service-dark.png)
 
 - **View Service (Light Mode)**
   
-  ![View Service Light](preview/view-service-light.png)
+  ![View Service Light](view-service-light.png)
 
 ---
 
@@ -36,15 +36,15 @@ This folder contains preview images of the application's features, categorized i
 
 - **Create Workflow**
   
-  ![Create Workflow](preview/create-workflow.png)
+  ![Create Workflow](create-workflow.png)
 
 - **Detail Workflow**
   
-  ![Detail Workflow](preview/detail-workflow.png)
+  ![Detail Workflow](detail-workflow.png)
 
 - **View Workflow**
   
-  ![View Workflow](preview/view-workflow.png)
+  ![View Workflow](view-workflow.png)
 
 ---
 
