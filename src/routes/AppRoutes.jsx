@@ -12,6 +12,10 @@ import ServiceListPage from "../pages/admin/services/ServiceListPage";
 import CreateServicePage from "../pages/admin/services/CreateServicePage";
 import EditServicePage from "../pages/admin/services/EditServicePage";
 import ServiceDetailsPage from "../pages/admin/services/ServiceDetailsPage";
+import CreateWorkflowTemplatePage from "../pages/admin/workflow/CreateWorflowTemplatePage";
+import EditWorkflowTemplatePage from "../pages/admin/workflow/EditWorkflowTemplatePage";
+import WorkflowTemplateListPage from "../pages/admin/workflow/WorkflowTemplateListPage";
+import WorkflowTemplateDetailsPage from "../pages/admin/workflow/WorkflowTemplateDetailsPage";
 
 const Dashboard = lazy(() => import("../pages/Dashboard"));
 const NewAdmission = lazy(() => import("../pages/admissions/NewAdmission"));
@@ -68,6 +72,22 @@ const AppRoutes = () => {
             <Route
               path="/admin/services/:id/edit"
               element={<EditServicePage />}
+            />
+            <Route
+              path="/admin/workflow-templates/new"
+              element={<CreateWorkflowTemplatePage />}
+            />
+            <Route
+              path="/admin/workflow-templates/:id/edit"
+              element={<EditWorkflowTemplatePage />}
+            />
+            <Route
+              path="/admin/workflow-templates"
+              element={<WorkflowTemplateListPage />}
+            />
+            <Route
+              path="/admin/workflow-templates/:id"
+              element={<WorkflowTemplateDetailsPage />}
             />
             <Route path="/admissions/new" element={<NewAdmission />} />
             <Route path="/admissions/list" element={<AdmissionList />} />

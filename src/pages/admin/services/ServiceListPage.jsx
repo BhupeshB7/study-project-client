@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -17,7 +17,7 @@ import {
   Globe,
   Lock,
 } from "lucide-react";
-import { Button, Popconfirm, Select, Input } from "antd";
+import { Button, Popconfirm, Select } from "antd";
 import useServiceStore from "../../../store/serviceStore";
 
 const { Option } = Select;
@@ -61,11 +61,12 @@ const VisibilityBadge = ({ visibility }) => {
 const ServiceListPage = () => {
   const navigate = useNavigate();
   const {
-    list,
+    list, // FIX: now holds only the current page's items from server
     isLoadingList,
     filters,
     sort,
     pagination,
+    meta, // FIX: use meta.total and meta.pages from server response
     fetchServices,
     deleteService,
     setFilters,
@@ -73,50 +74,16 @@ const ServiceListPage = () => {
     setPagination,
   } = useServiceStore();
 
+  // FIX: Only fetch on mount — filter/sort/page changes trigger fetchServices themselves
   useEffect(() => {
     fetchServices();
   }, []);
 
-  const filteredAndSorted = useMemo(() => {
-    let result = [...list];
+  // FIX: Removed all client-side filteredAndSorted and paginated useMemo blocks.
+  // The server now handles filtering, sorting, and pagination.
+  // `list` already contains the correct page of results.
 
-    if (filters.search) {
-      result = result.filter((s) =>
-        s.name?.toLowerCase().includes(filters.search.toLowerCase()),
-      );
-    }
-    if (filters.status !== "all") {
-      result = result.filter((s) => s.status === filters.status);
-    }
-    if (filters.visibility !== "all") {
-      result = result.filter((s) => s.visibility === filters.visibility);
-    }
-
-    result.sort((a, b) => {
-      const { field, dir } = sort;
-      let valA = a[field];
-      let valB = b[field];
-      if (field === "name") {
-        valA = valA?.toLowerCase() ?? "";
-        valB = valB?.toLowerCase() ?? "";
-      } else {
-        valA = new Date(valA);
-        valB = new Date(valB);
-      }
-      if (valA < valB) return dir === "asc" ? -1 : 1;
-      if (valA > valB) return dir === "asc" ? 1 : -1;
-      return 0;
-    });
-
-    return result;
-  }, [list, filters, sort]);
-
-  const paginated = useMemo(() => {
-    const start = (pagination.page - 1) * pagination.limit;
-    return filteredAndSorted.slice(start, start + pagination.limit);
-  }, [filteredAndSorted, pagination]);
-
-  const totalPages = Math.ceil(filteredAndSorted.length / pagination.limit);
+  const totalPages = meta.pages; // from server
 
   const handleDelete = async (id) => {
     try {
@@ -137,6 +104,7 @@ const ServiceListPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0a] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -161,7 +129,9 @@ const ServiceListPage = () => {
           </Button>
         </div>
 
+        {/* Table Card */}
         <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-200/80 dark:border-zinc-800/80 shadow-sm">
+          {/* Filters */}
           <div className="p-4 border-b border-gray-100 dark:border-zinc-800/60 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-zinc-500" />
@@ -222,6 +192,7 @@ const ServiceListPage = () => {
             </div>
           </div>
 
+          {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -257,7 +228,7 @@ const ServiceListPage = () => {
                       ))}
                     </tr>
                   ))
-                ) : paginated.length === 0 ? (
+                ) : list.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center py-16">
                       <div className="flex flex-col items-center gap-3">
@@ -274,7 +245,8 @@ const ServiceListPage = () => {
                     </td>
                   </tr>
                 ) : (
-                  paginated.map((service) => (
+                  // FIX: Render `list` directly — it's already the current page from server
+                  list.map((service) => (
                     <tr
                       key={service._id}
                       className="border-b border-gray-50 dark:border-zinc-900 hover:bg-emerald-50/40 dark:hover:bg-emerald-500/5 transition-colors duration-300 group"
@@ -362,14 +334,11 @@ const ServiceListPage = () => {
                 Showing{" "}
                 <span className="font-semibold text-gray-600 dark:text-zinc-400">
                   {(pagination.page - 1) * pagination.limit + 1}–
-                  {Math.min(
-                    pagination.page * pagination.limit,
-                    filteredAndSorted.length,
-                  )}
+                  {Math.min(pagination.page * pagination.limit, meta.total)}
                 </span>{" "}
                 of{" "}
                 <span className="font-semibold text-gray-600 dark:text-zinc-400">
-                  {filteredAndSorted.length}
+                  {meta.total}
                 </span>{" "}
                 services
               </p>

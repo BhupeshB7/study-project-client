@@ -8,6 +8,7 @@ import {
   // User,
   // Wrench,
   LayoutGrid,
+  Workflow,
 } from "lucide-react";
 
 export const SidebarMenus = {
@@ -64,6 +65,11 @@ export const SidebarMenus = {
       label: "Service",
       href: "/admin/services",
       icon: LayoutGrid,
+    },
+    {
+      label: "Workflow Templates",
+      href: "/admin/workflow-templates",
+      icon: Workflow,
     },
   ],
 };

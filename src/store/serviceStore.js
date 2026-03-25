@@ -3,7 +3,7 @@ import serviceService from "../services/serviceService";
 
 const initialMeta = {
   page: 1,
-  limit: 24,
+  limit: 10,
   total: 0,
   pages: 1,
 };
@@ -25,29 +25,61 @@ const initialPagination = {
 };
 
 const useServiceStore = create((set, get) => ({
-  // ================= STATE =================
-
   list: [],
+  activeServices: [],
   selectedService: null,
 
   meta: initialMeta,
-
   filters: initialFilters,
-
   sort: initialSort,
-
   pagination: initialPagination,
 
   isLoadingList: false,
+  isLoadingActiveServices: false,
   isSubmitting: false,
-
-  // ================= ACTIONS =================
 
   fetchServices: async () => {
     set({ isLoadingList: true });
-
     try {
-      const res = await serviceService.getList();
+      const { pagination, filters, sort } = get();
+
+      const filterConditions = [];
+
+      if (filters.search) {
+        filterConditions.push({
+          field: "name",
+          op: "contains",
+          value: filters.search,
+        });
+      }
+
+      if (filters.status !== "all") {
+        filterConditions.push({
+          field: "status",
+          op: "eq",
+          value: filters.status,
+        });
+      }
+
+      if (filters.visibility !== "all") {
+        filterConditions.push({
+          field: "visibility",
+          op: "eq",
+          value: filters.visibility,
+        });
+      }
+
+      const payload = {
+        page: pagination.page,
+        limit: pagination.limit,
+        sort: [{ field: sort.field, dir: sort.dir }],
+        ...(filterConditions.length === 1 && { filter: filterConditions[0] }),
+        ...(filterConditions.length > 1 && {
+          filter: { and: filterConditions },
+        }),
+      };
+
+      const res = await serviceService.getList(payload);
 
       set({
         list: res.data || [],
@@ -60,13 +92,28 @@ const useServiceStore = create((set, get) => ({
     }
   },
 
+  fetchActiveServices: async (search = "") => {
+    set({ isLoadingActiveServices: true });
+
+    try {
+      const res = await serviceService.getAllActiveService({
+        search,
+      });
+
+      set({
+        activeServices: res.data || [],
+      });
+    } catch (error) {
+      console.error(error.message);
+    } finally {
+      set({ isLoadingActiveServices: false });
+    }
+  },
+
   fetchServiceById: async (id) => {
     try {
       const res = await serviceService.getById(id);
-
-      set({
-        selectedService: res.data || null,
-      });
+      set({ selectedService: res.data || null });
     } catch (error) {
       console.error(error.message);
     }
@@ -74,16 +121,9 @@ const useServiceStore = create((set, get) => ({
 
   createService: async (payload) => {
     set({ isSubmitting: true });
-
     try {
       const res = await serviceService.createService(payload);
-
-      const { list } = get();
-
-      set({
-        list: [...list, res.data],
-      });
-
+      await get().fetchServices();
       return res;
     } catch (error) {
       throw error;
@@ -94,20 +134,15 @@ const useServiceStore = create((set, get) => ({
 
   updateService: async (id, payload) => {
     set({ isSubmitting: true });
-
     try {
       const res = await serviceService.updateService(id, payload);
-
       const { list } = get();
 
       const updatedList = list.map((service) =>
-        service.id === id ? res.data : service
+        service._id === id ? res.data : service,
       );
 
-      set({
-        list: updatedList,
-      });
-
+      set({ list: updatedList });
       return res;
     } catch (error) {
       throw error;
@@ -119,14 +154,15 @@ const useServiceStore = create((set, get) => ({
   deleteService: async (id) => {
     try {
       await serviceService.removeService(id);
+      const { list, pagination } = get();
 
-      const { list } = get();
+      const filteredList = list.filter((service) => service._id !== id);
 
-      const filteredList = list.filter((service) => service.id !== id);
+      set({ list: filteredList });
 
-      set({
-        list: filteredList,
-      });
+      if (filteredList.length === 0 && pagination.page > 1) {
+        get().setPagination({ page: pagination.page - 1 });
+      }
     } catch (error) {
       throw error;
     }
@@ -136,45 +172,41 @@ const useServiceStore = create((set, get) => ({
     const { filters } = get();
 
     set({
-      filters: {
-        ...filters,
-        ...partialFilters,
-      },
-      pagination: {
-        ...get().pagination,
-        page: 1,
-      },
+      filters: { ...filters, ...partialFilters },
+      pagination: { ...get().pagination, page: 1 },
     });
+
+    get().fetchServices();
   },
 
   setSort: (sort) => {
     set({
       sort,
-      pagination: {
-        ...get().pagination,
-        page: 1,
-      },
+      pagination: { ...get().pagination, page: 1 },
     });
+
+    get().fetchServices();
   },
 
   setPagination: (partialPagination) => {
     set({
-      pagination: {
-        ...get().pagination,
-        ...partialPagination,
-      },
+      pagination: { ...get().pagination, ...partialPagination },
     });
+
+    get().fetchServices();
   },
 
   resetServiceState: () => {
     set({
       list: [],
+      activeServices: [],
       selectedService: null,
       meta: initialMeta,
       filters: initialFilters,
       sort: initialSort,
       pagination: initialPagination,
       isLoadingList: false,
+      isLoadingActiveServices: false,
       isSubmitting: false,
     });
   },

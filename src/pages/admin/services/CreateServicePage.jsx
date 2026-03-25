@@ -15,7 +15,8 @@ const CreateServicePage = () => {
 
   const handleFinish = async (values) => {
     try {
-      await createService(values);
+      const res = await createService(values);
+      console.log("Service created:", res);
       toast.success("Service created successfully");
       navigate("/admin/services");
     } catch (error) {
